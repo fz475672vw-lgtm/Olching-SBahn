@@ -1,0 +1,30 @@
+{#- Hilfsmakro fuer die S-Bahn-Sensoren.
+    deps       = Antwort der MVG (value_json)
+    n          = 0, 1, 2 ... (welche Abfahrt)
+    feld       = 'zeit' (Zeitstempel) oder 'info' (Text)
+    ziele_raus = Ziele in Gegenrichtung (werden ausgeblendet), klein geschrieben -#}
+{%- macro sbahn(deps, n, feld, ziele_raus) -%}
+{%- set ns = namespace(l=[]) -%}
+{%- set jetzt = as_timestamp(now()) -%}
+{%- for d in deps -%}
+  {%- set ziel = (d.destination or '') | lower -%}
+  {%- set t = (d.realtimeDepartureTime or d.plannedDepartureTime) / 1000 -%}
+  {%- if ziele_raus | select('in', ziel) | list | count == 0 and t > jetzt - 60 -%}
+    {%- set ns.l = ns.l + [dict(d, t=t)] -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- set l = ns.l | sort(attribute='t') -%}
+{%- if l | count > n -%}
+  {%- set d = l[n] -%}
+  {%- if feld == 'zeit' -%}
+    {{- d.t | timestamp_local -}}
+  {%- else -%}
+    {%- set v = d.get('delayInMinutes', 0) or 0 -%}
+    {{- d.label }} {{ d.destination -}}
+    {{- ' · Gl. ' ~ d.platform if d.platform -}}
+    {{- ' · fällt aus' if d.cancelled else (' · +' ~ v ~ ' min' if v > 0 else '') -}}
+  {%- endif -%}
+{%- else -%}
+  {{- 'unknown' if feld == 'zeit' else '–' -}}
+{%- endif -%}
+{%- endmacro -%}

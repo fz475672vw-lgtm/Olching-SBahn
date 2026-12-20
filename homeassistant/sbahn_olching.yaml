@@ -1,0 +1,41 @@
+# Als Package ablegen: /config/packages/sbahn_olching.yaml
+# Station: Olching (globalId de:09179:6110)
+rest:
+  - resource: "https://www.mvg.de/api/bgw-pt/v3/departures?globalId=de:09179:6110&limit=30&transportTypes=SBAHN"
+    scan_interval: 60
+    headers:
+      Accept: application/json
+    sensor:
+      - name: "S-Bahn Olching 1 Zeit"
+        unique_id: sbahn_olching_1_zeit
+        device_class: timestamp
+        value_template: >
+          {% from 'sbahn.jinja' import sbahn %}
+          {{ sbahn(value_json, 0, 'zeit', ['esting','gernlinden','maisach','malching','mammendorf']) }}
+      - name: "S-Bahn Olching 1 Info"
+        unique_id: sbahn_olching_1_info
+        value_template: >
+          {% from 'sbahn.jinja' import sbahn %}
+          {{ sbahn(value_json, 0, 'info', ['esting','gernlinden','maisach','malching','mammendorf']) }}
+      - name: "S-Bahn Olching 2 Zeit"
+        unique_id: sbahn_olching_2_zeit
+        device_class: timestamp
+        value_template: >
+          {% from 'sbahn.jinja' import sbahn %}
+          {{ sbahn(value_json, 1, 'zeit', ['esting','gernlinden','maisach','malching','mammendorf']) }}
+      - name: "S-Bahn Olching 2 Info"
+        unique_id: sbahn_olching_2_info
+        value_template: >
+          {% from 'sbahn.jinja' import sbahn %}
+          {{ sbahn(value_json, 1, 'info', ['esting','gernlinden','maisach','malching','mammendorf']) }}
+      - name: "S-Bahn Olching 3 Zeit"
+        unique_id: sbahn_olching_3_zeit
+        device_class: timestamp
+        value_template: >
+          {% from 'sbahn.jinja' import sbahn %}
+          {{ sbahn(value_json, 2, 'zeit', ['esting','gernlinden','maisach','malching','mammendorf']) }}
+      - name: "S-Bahn Olching 3 Info"
+        unique_id: sbahn_olching_3_info
+        value_template: >
+          {% from 'sbahn.jinja' import sbahn %}
+          {{ sbahn(value_json, 2, 'info', ['esting','gernlinden','maisach','malching','mammendorf']) }}

@@ -1,0 +1,22 @@
+# Dashboard -> Stift -> Raw-Konfigurationseditor: GANZEN Inhalt ersetzen (nicht als "Ansicht" einfuegen!)
+title: S-Bahn
+views:
+  - title: S-Bahn
+    path: sbahn
+    cards:
+      - type: markdown
+        title: S-Bahn Olching → München
+        content: |
+          {% set ns = namespace(n=0) %}
+          {%- for i in range(1, 4) -%}
+          {%- set z = states('sensor.s_bahn_olching_' ~ i ~ '_zeit') -%}
+          {%- set info = states('sensor.s_bahn_olching_' ~ i ~ '_info') -%}
+          {%- if z not in ['unknown', 'unavailable'] -%}
+          {%- set ns.n = ns.n + 1 -%}
+          {%- set m = ((as_datetime(z) - now()).total_seconds() / 60) | round(0) | int -%}
+          - **{{ 'jetzt' if m <= 0 else 'in ' ~ m ~ ' min' }}** ({{ as_timestamp(z) | timestamp_custom('%H:%M') }}) · {{ info }}
+          {% endif -%}
+          {%- endfor -%}
+          {%- if ns.n == 0 -%}
+          Keine Abfahrten gefunden.
+          {%- endif -%}

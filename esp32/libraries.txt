@@ -1,0 +1,4 @@
+ArduinoJson (Benoit Blanchon, Version 7.x)
+Adafruit GFX Library
+Adafruit ST7735 and ST7789 Library
+(Adafruit BusIO wird automatisch mitinstalliert)
