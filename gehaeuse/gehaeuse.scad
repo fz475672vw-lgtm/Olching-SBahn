@@ -17,9 +17,10 @@ pcb_w = 58.0;           // Länge der Display-Platine (quer eingebaut), gemessen
 pcb_h = 34.0;           // Breite der Display-Platine, gemessen
 pcb_clear = 0.4;        // Spiel rundum
 // Gemessen: sichtbares Glas ca. 45 x 35 mm (inkl. schwarzem Rand), Bild darin ca. 35 x 28 mm.
-// Das Fenster ist etwas kleiner als das Glas (je 1 mm Rand), damit die Frontplatte es hält.
-win_w = 43.0;           // Fensterbreite (Querformat, lange Seite)
-win_h = 33.0;           // Fensterhöhe
+// Das Fenster hat genau dieses Maß. Das Glas liegt dann ohne Spiel im Fenster; passt es beim
+// Probedruck nicht, hier 0,3-0,5 mm zugeben. Die Platine (58 mm lang) wird von der Frontplatte gehalten.
+win_w = 45.0;           // Fensterbreite (Querformat, lange Seite)
+win_h = 35.0;           // Fensterhöhe
 win_dx = 0;             // Fenster verschieben (mm), falls das Glas nicht mittig sitzt
 win_dy = 0;
 pocket_d = 4.5;         // Tiefe der Aufnahme für die Platine (Glas + Platine)

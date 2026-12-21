@@ -396,7 +396,7 @@ Ordner `gehaeuse/`:
 
 **Wichtig – bitte beachten:**
 - Dieser Entwurf wurde **nicht gedruckt** und nicht gegen echte Teile geprüft. Alle Maße sind Schätzwerte.
-- **Gemessen vom Anwender:** sichtbares Glas ca. 45 × 35 mm. Das Sichtfenster ist darauf abgestimmt (43 × 33 mm, `win_w`/`win_h`). Das Bild im Glas sitzt nicht ganz mittig (der schwarze Rand ist auf der Seite des Flachbandkabels breiter); falls es angeschnitten wird, das Fenster mit `win_dx` verschieben.
+- **Gemessen vom Anwender:** sichtbares Glas ca. 45 × 35 mm. Das Sichtfenster hat dieses Maß (45 × 35 mm, `win_w`/`win_h`). Passt das Glas beim Probedruck nicht ohne Spiel hinein, 0,3–0,5 mm zugeben. Das Bild im Glas sitzt nicht ganz mittig (der schwarze Rand ist auf der Seite des Flachbandkabels breiter); falls es angeschnitten wird, das Fenster mit `win_dx` verschieben.
 - **Gemessen vom Anwender:** Display-Platine 58 × 34 mm, ESP32-Board 52 × 28 mm. Noch geschätzt sind die USB-Öffnung (`usb_w`, `usb_h`, 12 × 6,5 mm), die Höhe des Boards samt Buchse und die Dicke des Displays mit Glas (`pocket_d`, 4,5 mm).
 - **Vor dem Druck nachmessen** (Schieblehre): Display-Platine (`pcb_w`, `pcb_h`), sichtbares Glas (`win_w`, `win_h`, Lage über `win_dx/win_dy`), ESP32-Board (`esp_w`, `esp_h`), USB-Buchse (`usb_w`, `usb_h`, Höhe über der Platine).
 - Prüfe zuerst mit einem Probedruck der Frontplatte, ob Fenster und Platinenaufnahme passen.
