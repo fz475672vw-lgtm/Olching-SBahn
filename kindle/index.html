@@ -64,7 +64,21 @@ var busy = false;
 
 function $(id) { return document.getElementById(id); }
 function pad(n) { return (n < 10 ? "0" : "") + n; }
-function fmt(ms) { var d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+// Der Kindle-Browser kennt oft nur UTC. Darum die Zeit in Mitteleuropa selbst berechnen
+// (MEZ = UTC+1, Sommerzeit MESZ = UTC+2 von letztem Sonntag im März bis letztem Sonntag im Oktober, jeweils 01:00 UTC).
+function lastSunday(y, m) {
+  var d = new Date(Date.UTC(y, m + 1, 0, 1, 0, 0));
+  return d.getTime() - d.getUTCDay() * 86400000;
+}
+function berlinOffsetMs(ms) {
+  var y = new Date(ms).getUTCFullYear();
+  var dst = ms >= lastSunday(y, 2) && ms < lastSunday(y, 9);
+  return (dst ? 2 : 1) * 3600000;
+}
+function fmt(ms) {
+  var d = new Date(ms + berlinOffsetMs(ms));
+  return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+}
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
