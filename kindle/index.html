@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-Bahn Olching</title>
+<style>
+  /* Kindle-Browser: einfaches CSS, nur Schwarz/Weiß, große Schrift, keine Animationen */
+  html, body { margin: 0; padding: 0; background: #fff; color: #000;
+    font-family: Georgia, "Times New Roman", serif; }
+  #wrap { padding: 14px 16px 10px; }
+  h1 { font-size: 34px; margin: 0; line-height: 1.1; }
+  .sub { font-size: 20px; margin: 4px 0 12px; }
+  #head { border-bottom: 5px solid #000; padding-bottom: 8px; }
+  #clock { float: right; font-size: 44px; font-weight: bold; line-height: 1; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { vertical-align: middle; padding: 14px 6px; border-bottom: 2px solid #000; }
+  tr.first td { padding-top: 22px; padding-bottom: 22px; }
+  .badge { display: inline-block; background: #000; color: #fff; font-weight: bold;
+    font-family: Arial, Helvetica, sans-serif; font-size: 34px; padding: 6px 14px; }
+  .dest { font-size: 32px; font-weight: bold; line-height: 1.15; }
+  .meta { font-size: 21px; margin-top: 4px; }
+  .mins { font-size: 56px; font-weight: bold; line-height: 1; text-align: right; white-space: nowrap; }
+  .first .mins { font-size: 76px; }
+  .mins small { font-size: 24px; font-weight: normal; }
+  .at { font-size: 22px; text-align: right; margin-top: 4px; }
+  .late { font-weight: bold; text-decoration: underline; }
+  .cancelled .dest, .cancelled .mins { text-decoration: line-through; }
+  #msg { font-size: 26px; padding: 30px 6px; }
+  #foot { font-size: 18px; margin-top: 12px; }
+  #foot a, button { font-size: 22px; color: #000; background: #fff; border: 3px solid #000;
+    padding: 8px 18px; margin-top: 8px; font-family: Arial, Helvetica, sans-serif; text-decoration: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="head">
+    <div id="clock">--:--</div>
+    <h1>S-Bahn Olching</h1>
+    <div class="sub">Richtung München · nächste 5</div>
+  </div>
+  <table id="list"><tbody id="rows"></tbody></table>
+  <div id="msg">Lade Abfahrten …</div>
+  <div id="foot"><span id="status"></span><br><button id="reload" type="button">Jetzt aktualisieren</button></div>
+</div>
+
+<script>
+// Bewusst ES5 (kein fetch, kein let/const, keine Pfeilfunktionen) für den alten Kindle-Browser.
+var GLOBAL_ID = "de:09179:6110"; // Olching S-Bahnhof
+var API = "https://www.mvg.de/api/bgw-pt/v3/departures?globalId=" + encodeURIComponent(GLOBAL_ID) +
+          "&limit=30&transportTypes=SBAHN";
+var OUTBOUND = ["esting", "gernlinden", "maisach", "malching", "mammendorf"]; // Richtung Westen ausblenden
+var COUNT = 5;
+var REFRESH_MS = 60000; // e-Ink: nicht zu oft neu zeichnen
+
+var SOURCES = [
+  ["MVG (direkt)", API],
+  ["MVG (corsproxy.io)", "https://corsproxy.io/?url=" + encodeURIComponent(API)],
+  ["MVG (allorigins)", "https://api.allorigins.win/raw?url=" + encodeURIComponent(API)],
+  ["MVG (codetabs)", "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(API)]
+];
+var lastGood = 0;
+var busy = false;
+
+function $(id) { return document.getElementById(id); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function fmt(ms) { var d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+function toMunich(dest) {
+  var d = String(dest || "").toLowerCase();
+  for (var i = 0; i < OUTBOUND.length; i++) { if (d.indexOf(OUTBOUND[i]) !== -1) return false; }
+  return true;
+}
+
+function getJson(url, cb) {
+  var done = false, xhr = new XMLHttpRequest();
+  function finish(err, data) { if (!done) { done = true; cb(err, data); } }
+  xhr.open("GET", url, true);
+  xhr.timeout = 10000;
+  xhr.onload = function () {
+    if (xhr.status < 200 || xhr.status >= 300) return finish("HTTP " + xhr.status);
+    try { finish(null, JSON.parse(xhr.responseText)); } catch (e) { finish("ungültige Antwort"); }
+  };
+  xhr.onerror = function () { finish("Netzwerkfehler"); };
+  xhr.ontimeout = function () { finish("Zeitüberschreitung"); };
+  try { xhr.send(); } catch (e) { finish("Anfrage nicht möglich"); }
+}
+
+function render(list, source) {
+  var now = new Date().getTime(), rows = [], i, d;
+  for (i = 0; i < list.length; i++) {
+    d = list[i];
+    var actual = d.realtimeDepartureTime || d.plannedDepartureTime;
+    if (!toMunich(d.destination) || actual < now - 60000) continue;
+    rows.push({ line: d.label, dest: d.destination, planned: d.plannedDepartureTime, actual: actual,
+      delay: d.realtime ? (d.delayInMinutes || 0) : null, platform: d.platform, cancelled: !!d.cancelled });
+  }
+  rows.sort(function (a, b) { return a.actual - b.actual; });
+  rows = rows.slice(0, COUNT);
+
+  var html = "";
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var mins = Math.max(0, Math.round((r.actual - now) / 60000));
+    var info = fmt(r.planned) + (r.platform ? " · Gleis " + esc(r.platform) : "");
+    if (r.cancelled) info += " · <span class='late'>fällt aus</span>";
+    else if (r.delay > 0) info += " · <span class='late'>+" + r.delay + " min</span>";
+    else if (r.delay === 0) info += " · pünktlich";
+    html += "<tr class='" + (i === 0 ? "first" : "") + (r.cancelled ? " cancelled" : "") + "'>" +
+      "<td style='width:1%'><span class='badge'>" + esc(r.line) + "</span></td>" +
+      "<td><div class='dest'>" + esc(r.dest) + "</div><div class='meta'>" + info + "</div></td>" +
+      "<td style='width:1%'><div class='mins'>" + (mins === 0 ? "jetzt" : mins + "<small> min</small>") +
+      "</div><div class='at'>" + fmt(r.actual) + "</div></td></tr>";
+  }
+  $("rows").innerHTML = html;
+  $("msg").style.display = rows.length ? "none" : "block";
+  if (!rows.length) $("msg").innerHTML = "Keine Abfahrten gefunden.";
+  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s";
+  $("clock").innerHTML = fmt(now);
+}
+
+function load() {
+  if (busy) return;
+  busy = true;
+  var errors = [], tried = 0;
+  function next() {
+    if (tried >= SOURCES.length) {
+      busy = false;
+      $("msg").style.display = "block";
+      $("msg").innerHTML = "Abfahrten konnten nicht geladen werden.<br><span style='font-size:18px'>" +
+        esc(errors.join("; ")) + "</span>";
+      $("clock").innerHTML = fmt(new Date().getTime());
+      return;
+    }
+    var idx = (lastGood + tried) % SOURCES.length, src = SOURCES[idx];
+    tried++;
+    getJson(src[1], function (err, data) {
+      if (err || Object.prototype.toString.call(data) !== "[object Array]") {
+        errors.push(src[0] + ": " + (err || "unerwartete Antwort"));
+        return next();
+      }
+      lastGood = idx; busy = false;
+      render(data, src[0]);
+    });
+  }
+  next();
+}
+
+$("reload").onclick = load;
+$("clock").innerHTML = fmt(new Date().getTime());
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
