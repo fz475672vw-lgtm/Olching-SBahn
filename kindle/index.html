@@ -40,7 +40,7 @@
   <div id="head">
     <div id="clock">--:--</div>
     <h1>S-Bahn Olching</h1>
-    <div class="sub">Richtung München · nächste 4</div>
+    <div class="sub">Richtung München</div>
   </div>
   <table id="list"><tbody id="rows"></tbody></table>
   <div id="msg">Lade Abfahrten …</div>
@@ -138,7 +138,7 @@ function render(list, source) {
   $("rows").innerHTML = html;
   $("msg").style.display = rows.length ? "none" : "block";
   if (!rows.length) $("msg").innerHTML = "Keine Abfahrten gefunden.";
-  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s · v3";
+  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s · v4";
   $("clock").innerHTML = fmt(now);
 }
 
