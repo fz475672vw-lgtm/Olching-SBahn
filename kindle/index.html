@@ -15,6 +15,9 @@
   h1 { font-size: 34px; margin: 0; line-height: 1.1; }
   .sub { font-size: 20px; margin: 4px 0 12px; }
   #head { border-bottom: 5px solid #000; padding-bottom: 8px; }
+  #info { border-bottom: 2px solid #000; padding: 10px 6px; font-size: 28px; overflow: hidden; }
+  #date { font-weight: bold; }
+  #wx { float: right; text-align: right; }
   #clock { float: right; font-size: 44px; font-weight: bold; line-height: 1; margin-top: 2px; }
   table { width: 100%; border-collapse: collapse; }
   td { vertical-align: middle; padding: 14px 6px; border-bottom: 2px solid #000; }
@@ -42,6 +45,7 @@
     <h1>S-Bahn Olching</h1>
     <div class="sub">Richtung München</div>
   </div>
+  <div id="info"><span id="date"></span><span id="wx"></span></div>
   <table id="list"><tbody id="rows"></tbody></table>
   <div id="msg">Lade Abfahrten …</div>
   <div id="foot"><span id="status"></span><br><button id="reload" type="button">Jetzt aktualisieren</button></div>
@@ -53,7 +57,7 @@ var GLOBAL_ID = "de:09179:6110"; // Olching S-Bahnhof
 var API = "https://www.mvg.de/api/bgw-pt/v3/departures?globalId=" + encodeURIComponent(GLOBAL_ID) +
           "&limit=30&transportTypes=SBAHN";
 var OUTBOUND = ["esting", "gernlinden", "maisach", "malching", "mammendorf"]; // Richtung Westen ausblenden
-var COUNT = 4;
+var COUNT = 3;
 var REFRESH_MS = 60000; // e-Ink: nicht zu oft neu zeichnen
 
 var SOURCES = [
@@ -138,8 +142,47 @@ function render(list, source) {
   $("rows").innerHTML = html;
   $("msg").style.display = rows.length ? "none" : "block";
   if (!rows.length) $("msg").innerHTML = "Keine Abfahrten gefunden.";
-  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s · v4";
+  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s · v5";
   $("clock").innerHTML = fmt(now);
+}
+
+var DAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+var MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September",
+              "Oktober", "November", "Dezember"];
+function showDate() {
+  var now = new Date().getTime(), d = new Date(now + berlinOffsetMs(now));
+  $("date").innerHTML = DAYS[d.getUTCDay()] + ", " + d.getUTCDate() + ". " + MONTHS[d.getUTCMonth()];
+}
+
+// Wetter Olching (Open-Meteo, ohne Schlüssel)
+var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=48.2&longitude=11.33" +
+  "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min" +
+  "&timezone=Europe%2FBerlin&forecast_days=1";
+function wxText(c) {
+  if (c === 0) return "Klar";
+  if (c === 1) return "Überwiegend klar";
+  if (c === 2) return "Wolkig";
+  if (c === 3) return "Bedeckt";
+  if (c === 45 || c === 48) return "Nebel";
+  if (c >= 51 && c <= 57) return "Nieselregen";
+  if (c >= 61 && c <= 67) return "Regen";
+  if (c >= 71 && c <= 77) return "Schnee";
+  if (c >= 80 && c <= 82) return "Regenschauer";
+  if (c === 85 || c === 86) return "Schneeschauer";
+  if (c >= 95) return "Gewitter";
+  return "";
+}
+function loadWeather() {
+  getJson(WX_URL, function (err, w) {
+    if (err || !w || !w.current) return; // bei Fehler bleibt die letzte Anzeige stehen
+    var t = Math.round(w.current.temperature_2m), txt = wxText(w.current.weather_code);
+    var s = "<b>" + t + " °C</b>" + (txt ? " · " + txt : "");
+    if (w.daily && w.daily.temperature_2m_max) {
+      s += "<br><span style='font-size:20px'>heute " + Math.round(w.daily.temperature_2m_min[0]) +
+           " bis " + Math.round(w.daily.temperature_2m_max[0]) + " °C</span>";
+    }
+    $("wx").innerHTML = s;
+  });
 }
 
 function load() {
@@ -169,10 +212,14 @@ function load() {
   next();
 }
 
-$("reload").onclick = load;
+$("reload").onclick = function () { showDate(); load(); loadWeather(); };
 $("clock").innerHTML = fmt(new Date().getTime());
+showDate();
 load();
+loadWeather();
 setInterval(load, REFRESH_MS);
+setInterval(showDate, 600000);
+setInterval(loadWeather, 600000); // Wetter alle 10 min reicht
 </script>
 </body>
 </html>
