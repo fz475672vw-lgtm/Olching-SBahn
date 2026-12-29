@@ -11,41 +11,42 @@
   /* Kindle-Browser: einfaches CSS, nur Schwarz/Weiß, große Schrift, keine Animationen */
   html, body { margin: 0; padding: 0; background: #fff; color: #000;
     font-family: Georgia, "Times New Roman", serif; }
-  #wrap { padding: 14px 16px 10px; }
-  h1 { font-size: 34px; margin: 0; line-height: 1.1; }
-  .sub { font-size: 20px; margin: 4px 0 12px; }
-  #head { border-bottom: 5px solid #000; padding-bottom: 8px; }
-  #info { border-bottom: 2px solid #000; padding: 10px 6px; font-size: 28px; overflow: hidden; }
-  #date { font-weight: bold; }
+  #wrap { padding: 8px 16px 6px; }
+  h1 { font-size: 32px; margin: 0; line-height: 1.1; }
+  .sub { font-size: 19px; margin: 2px 0 6px; }
+  #head { border-bottom: 4px solid #000; padding-bottom: 4px; padding-top: 6px; }
+  #info { border-bottom: 2px solid #000; padding: 4px 6px 8px; font-size: 26px; overflow: hidden; }
+  #date { font-weight: bold; font-size: 24px; }
   #wx { float: right; text-align: right; }
-  #clock { float: right; font-size: 44px; font-weight: bold; line-height: 1; margin-top: 2px; }
+  #date { clear: none; }
+  #clock { float: right; font-size: 42px; font-weight: bold; line-height: 1; margin-top: 2px; }
   table { width: 100%; border-collapse: collapse; }
-  td { vertical-align: middle; padding: 14px 6px; border-bottom: 2px solid #000; }
-  tr.first td { padding-top: 22px; padding-bottom: 22px; }
+  td { vertical-align: middle; padding: 9px 6px; border-bottom: 2px solid #000; }
+  tr.first td { padding-top: 12px; padding-bottom: 12px; }
   .badge { display: inline-block; background: #000; color: #fff; font-weight: bold;
-    font-family: Arial, Helvetica, sans-serif; font-size: 34px; padding: 6px 14px; }
-  .dest { font-size: 32px; font-weight: bold; line-height: 1.15; }
+    font-family: Arial, Helvetica, sans-serif; font-size: 32px; padding: 4px 12px; }
+  .dest { font-size: 30px; font-weight: bold; line-height: 1.15; }
   .meta { font-size: 21px; margin-top: 4px; }
-  .mins { font-size: 56px; font-weight: bold; line-height: 1; text-align: right; white-space: nowrap; }
-  .first .mins { font-size: 76px; }
+  .mins { font-size: 50px; font-weight: bold; line-height: 1; text-align: right; white-space: nowrap; }
+  .first .mins { font-size: 66px; }
   .mins small { font-size: 24px; font-weight: normal; }
   .at { font-size: 26px; font-weight: bold; text-align: right; margin-top: 4px; }
   .late { font-weight: bold; text-decoration: underline; }
   .cancelled .dest, .cancelled .mins { text-decoration: line-through; }
   #msg { font-size: 26px; padding: 30px 6px; }
-  #foot { font-size: 18px; margin-top: 12px; }
-  #foot a, button { font-size: 22px; color: #000; background: #fff; border: 3px solid #000;
-    padding: 8px 18px; margin-top: 8px; font-family: Arial, Helvetica, sans-serif; text-decoration: none; }
+  #foot { font-size: 16px; margin-top: 6px; }
+  #foot a, button { font-size: 18px; color: #000; background: #fff; border: 2px solid #000;
+    padding: 4px 14px; margin-top: 4px; font-family: Arial, Helvetica, sans-serif; text-decoration: none; }
 </style>
 </head>
 <body>
 <div id="wrap">
+  <div id="info"><div id="wx"></div><div id="date"></div></div>
   <div id="head">
     <div id="clock">--:--</div>
     <h1>S-Bahn Olching</h1>
     <div class="sub">Richtung München</div>
   </div>
-  <div id="info"><span id="date"></span><span id="wx"></span></div>
   <table id="list"><tbody id="rows"></tbody></table>
   <div id="msg">Lade Abfahrten …</div>
   <div id="foot"><span id="status"></span><br><button id="reload" type="button">Jetzt aktualisieren</button></div>
@@ -142,7 +143,7 @@ function render(list, source) {
   $("rows").innerHTML = html;
   $("msg").style.display = rows.length ? "none" : "block";
   if (!rows.length) $("msg").innerHTML = "Keine Abfahrten gefunden.";
-  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s · v5";
+  $("status").innerHTML = "Stand " + fmt(now) + " · Quelle: " + esc(source) + " · alle 60 s · v6";
   $("clock").innerHTML = fmt(now);
 }
 
@@ -178,7 +179,7 @@ function loadWeather() {
     var t = Math.round(w.current.temperature_2m), txt = wxText(w.current.weather_code);
     var s = "<b>" + t + " °C</b>" + (txt ? " · " + txt : "");
     if (w.daily && w.daily.temperature_2m_max) {
-      s += "<br><span style='font-size:20px'>heute " + Math.round(w.daily.temperature_2m_min[0]) +
+      s += "<br><span style='font-size:19px'>heute " + Math.round(w.daily.temperature_2m_min[0]) +
            " bis " + Math.round(w.daily.temperature_2m_max[0]) + " °C</span>";
     }
     $("wx").innerHTML = s;
